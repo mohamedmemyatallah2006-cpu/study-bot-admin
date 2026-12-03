@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>لوحة الأدمن</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="https://mohamedmemyatallah2006-cpu.github.io/study-bot/IMG-20261203-WA0052.jpg">
+<link rel="apple-touch-icon" href="https://mohamedmemyatallah2006-cpu.github.io/study-bot/IMG-20261203-WA0052.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0e14;color:#e8ecf4}
+body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",system-ui,-apple-system,Tahoma,Arial,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 2px 14px}
+.ttl{font-size:22px;font-weight:800;margin:0}
+.sub{font-size:12px;color:#8b93a7;margin-top:2px}
+.me{width:36px;height:36px;border-radius:50%;background:#16233a;color:#7bc8ff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.stat{background:#131822;border:1px solid #1f2733;border-radius:14px;padding:10px 6px;text-align:center}
+.stat .lbl{font-size:11px;color:#8b93a7}
+.stat .num{font-size:22px;font-weight:700;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums}
+.h2row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px}
+.h2row h2{font-size:15px;font-weight:700;margin:0}
+.h2row .hint{font-size:10.5px;color:#6f7789}
+.pcard{background:#131822;border:1px solid #1f2733;border-radius:16px;padding:12px;margin-bottom:12px}
+.phead{display:flex;align-items:center;gap:10px;cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#0b0e14;flex:0 0 auto}
+.pmeta{flex:1 1 auto;min-width:0}
+.pname{font-size:16px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plast{font-size:11px;color:#8b93a7;margin-top:1px}
+.pill{background:#182a45;color:#7bc8ff;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;white-space:nowrap;flex:0 0 auto}
+.hr{height:1px;background:#1f2733;margin:10px 0 0}
+.q{padding:10px 0;border-bottom:1px solid #1a2130}
+.q:last-child{border-bottom:0;padding-bottom:2px}
+.qm{font-size:11px;color:#8b93a7;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.qt{font-size:14px;color:#e8ecf4;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.imgpill{background:#1d3527;color:#9ee6a8;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:600}
+.plink{display:inline-block;font-size:11px;color:#7bc8ff;text-decoration:none;margin-top:5px}
+.extra{display:none}
+.pcard.open .extra{display:block}
+.more{display:block;width:100%;background:none;border:0;color:#7bc8ff;font-family:inherit;font-size:12.5px;font-weight:600;padding:11px 0 2px;cursor:pointer;text-align:center}
+.foot{color:#5c6478;font-size:10.5px;text-align:center;margin-top:16px;line-height:1.9}
+.foot a{color:#7bc8ff;text-decoration:none;margin:0 6px}
+.empty{background:#131822;border:1px solid #1f2733;border-radius:16px;padding:18px;text-align:center;color:#8b93a7;font-size:13px}
+.keybox{background:#131822;border:1px solid #1f2733;border-radius:16px;padding:16px;margin-top:6px}
+.keybox .kt{font-size:14px;font-weight:700;margin-bottom:10px}
+.kinput{width:100%;background:#0b0e14;border:1px solid #26303f;border-radius:12px;color:#e8ecf4;font-family:inherit;font-size:15px;padding:11px 12px;direction:ltr;text-align:left}
+.kbtn{width:100%;margin-top:10px;background:#1d3a5c;border:1px solid #2a5285;border-radius:12px;color:#cfe6ff;font-family:inherit;font-size:14px;font-weight:700;padding:11px 12px;cursor:pointer}
+.kh{font-size:11px;color:#6f7789;margin-top:9px;text-align:center}
+.err{background:#2a1a1d;border:1px solid #4a2730;color:#ffb4b4;border-radius:14px;padding:12px;font-size:12.5px;margin-bottom:12px}
+.err a{color:#7bc8ff;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">بتحميل…</div></div>
+<script>
+(function () {
+  var EXEC = 'https://script.google.com/macros/s/AKfycbxeI7ckDvsyfwHEBMV8gzI9J5uZLeYHFmXoLa8Vr0fvYM20-ETI-79O48_Rw338L0eh/exec';
+  var LS = 'sbadmin_key';
+  var AV = ['#8fd0ff', '#9ee6a8', '#f7c9a4', '#c9b8ff', '#ffc2d1', '#a6e3dc'];
+  var app = document.getElementById('app');
+  var KEY = '';
+  var DATA = null;
+  var ERR = '';
+  var BUSY = false;
+
+  // لو اللينك جاي بمفتاح (?k=...) ناخده ونشيله من اللينك على طول
+  try {
+    var qk = new URLSearchParams(location.search).get('k');
+    if (qk && qk.trim()) {
+      localStorage.setItem(LS, qk.trim());
+      if (history.replaceState) history.replaceState(null, '', location.pathname);
+    }
+  } catch (e) {}
+
+  try { KEY = localStorage.getItem(LS) || ''; } catch (e) { KEY = ''; }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ar(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
+  }
+  function cnt(n) {
+    if (n === 1) return 'سؤال واحد';
+    if (n === 2) return 'سؤالين';
+    return ar(n) + ' أسئلة';
+  }
+  function moreLabel(rest) {
+    if (rest === 1) return 'شوف السؤال الباقي';
+    return 'شوف الـ ' + ar(rest) + ' الباقيين';
+  }
+
+  function render() {
+    if (!KEY) { app.innerHTML = keyBox(); return; }
+    if (ERR && !DATA) {
+      app.innerHTML = '<div class="err">مش عارف أجيب البيانات دلوقتي. اتأكد من النت وجرب تاني.<br>' + esc(ERR) +
+        '<br><br><a href="#" id="retry">جرّب تاني</a> · <a href="#" id="chg">تغيير المفتاح</a></div>';
+      bind(); return;
+    }
+    if (!DATA) { app.innerHTML = '<div class="empty">بتحميل…</div>'; return; }
+    app.innerHTML = page(DATA);
+    bind();
+  }
+
+  function keyBox() {
+    return '<div class="top"><div><div class="ttl">لوحة الأدمن</div><div class="sub">بوت المذاكرة</div></div><div class="me">ب</div></div>' +
+      '<div class="keybox"><div class="kt">ادخل مفتاح الأدمن مرة واحدة</div>' +
+      '<input class="kinput" id="k" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="المفتاح">' +
+      '<button class="kbtn" id="ks">حفظ وعرض</button>' +
+      '<div class="kh">هيتحفظ على الجهاز ده بس، ومش هيبان في اللينك.</div></div>';
+  }
+
+  function page(d) {
+    var t = d.totals || { people: 0, questions: 0, images: 0 };
+    var h = '<div class="top"><div><div class="ttl">لوحة الأدمن</div><div class="sub">بوت المذاكرة</div></div><div class="me">ب</div></div>';
+    if (ERR) h += '<div class="err">آخر تحديث فشل، اللي تحت ده آخر بيانات وصلت.</div>';
+    h += '<div class="stats">' +
+      '<div class="stat"><div class="lbl">ناس</div><div class="num">' + ar(t.people) + '</div></div>' +
+      '<div class="stat"><div class="lbl">أسئلة</div><div class="num">' + ar(t.questions) + '</div></div>' +
+      '<div class="stat"><div class="lbl">صور</div><div class="num">' + ar(t.images) + '</div></div>' +
+      '</div>';
+    h += '<div class="h2row"><h2>الناس</h2><div class="hint">اضغط على أي حد تشوف باقي أسئلته</div></div>';
+    var people = d.people || [];
+    if (!people.length) h += '<div class="empty">مفيش أسئلة لسه.</div>';
+    for (var i = 0; i < people.length; i++) {
+      var p = people[i];
+      var list = p.qs || [];
+      var rest = Math.max(0, list.length - 3);
+      var name = String(p.name || 'زائر');
+      var lastTxt = p.last + (p.lastDay ? ' · ' + p.lastDay : '');
+      h += '<div class="pcard"><div class="phead" data-hdr="1">' +
+        '<div class="av" style="background:' + AV[i % AV.length] + '">' + esc(name.charAt(0)) + '</div>' +
+        '<div class="pmeta"><div class="pname">' + esc(name) + '</div><div class="plast">آخر سؤال ' + esc(lastTxt) + '</div></div>' +
+        '<div class="pill">' + cnt(p.count) + '</div>' +
+        '</div><div class="hr"></div>';
+      if (!list.length) h += '<div class="q"><div class="qm">أسئلته أقدم من آخر ' + ar((d.caps && d.caps.recent) || 100) + ' سؤال</div></div>';
+      for (var j = 0; j < list.length; j++) {
+        var it = list[j];
+        var meta = it.t + (it.d ? ' · ' + it.d : '') + (it.s ? ' · ' + it.s : '');
+        h += '<div class="q' + (j >= 3 ? ' extra' : '') + '"><div class="qm"><span>' + esc(meta) + '</span>' +
+          (it.img ? '<span class="imgpill">صورة</span>' : '') + '</div>' +
+          '<div class="qt">' + esc(it.q) + '</div>' +
+          (it.img && it.l ? '<a class="plink" href="' + esc(it.l) + '" target="_blank" rel="noopener">افتح الصورة</a>' : '') +
+          '</div>';
+      }
+      if (rest > 0) h += '<button class="more" type="button" data-t="' + esc(moreLabel(rest)) + '">' + esc(moreLabel(rest)) + '</button>';
+      h += '</div>';
+    }
+    h += '<div class="foot">آخر تحديث ' + esc(d.updated || '') + ' · بيتم عرض آخر ' + ar((d.caps && d.caps.recent) || 100) + ' سؤال' +
+      '<br><a href="#" id="refresh">تحديث</a> · <a href="#" id="chg">تغيير المفتاح</a></div>';
+    return h;
+  }
+
+  function bind() {
+    var ks = document.getElementById('ks');
+    if (ks) {
+      ks.onclick = function () {
+        var v = (document.getElementById('k').value || '').trim();
+        if (!v) return;
+        KEY = v;
+        try { localStorage.setItem(LS, v); } catch (e) {}
+        DATA = null; ERR = ''; load();
+      };
+    }
+    var chg = document.getElementById('chg');
+    if (chg) chg.onclick = function (e) {
+      e.preventDefault();
+      try { localStorage.removeItem(LS); } catch (err) {}
+      KEY = ''; DATA = null; ERR = ''; render();
+    };
+    var rf = document.getElementById('refresh');
+    if (rf) rf.onclick = function (e) { e.preventDefault(); load(); };
+    var rt = document.getElementById('retry');
+    if (rt) rt.onclick = function (e) { e.preventDefault(); load(); };
+
+    var heads = document.querySelectorAll('.phead');
+    for (var i = 0; i < heads.length; i++) {
+      heads[i].onclick = function () { toggle(this.parentNode); };
+    }
+    var mores = document.querySelectorAll('.more');
+    for (var m = 0; m < mores.length; m++) {
+      mores[m].onclick = function () { toggle(this.parentNode); };
+    }
+  }
+
+  function toggle(card) {
+    var open = card.className.indexOf('open') < 0;
+    card.className = open ? 'pcard open' : 'pcard';
+    var b = card.querySelector('.more');
+    if (b) b.textContent = open ? 'اقفل' : b.getAttribute('data-t');
+  }
+
+  function load() {
+    if (!KEY) { render(); return; }
+    BUSY = true;
+    if (!DATA) render();
+    var url = EXEC + '?k=' + encodeURIComponent(KEY) + '&f=json&t=' + Date.now();
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      BUSY = false;
+      if (!d || d.ok !== true || !d.totals) { ERR = 'المفتاح مش مظبوط.'; DATA = null; render(); return; }
+      DATA = d; ERR = ''; render();
+    }).catch(function (e) {
+      BUSY = false; ERR = String((e && e.message) || e || 'error'); render();
+    });
+  }
+
+  render();
+  load();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
