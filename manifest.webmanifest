@@ -1,0 +1,18 @@
+{
+  "id": "/study-bot-admin/",
+  "name": "أدمن البوت",
+  "short_name": "أدمن",
+  "description": "أسئلة الطلبة في بوت المذاكرة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/study-bot-admin/",
+  "scope": "/study-bot-admin/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "icons": [
+    {"src": "https://mohamedmemyatallah2006-cpu.github.io/study-bot/IMG-20261203-WA0052.jpg", "sizes": "192x192", "type": "image/jpeg", "purpose": "any"},
+    {"src": "https://mohamedmemyatallah2006-cpu.github.io/study-bot/IMG-20261203-WA0052.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any"}
+  ]
+}
