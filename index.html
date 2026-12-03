@@ -60,17 +60,35 @@ body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",sy
 
 .sbox{margin:0 0 10px;position:relative}
 .sinput{width:100%;background:#131822;border:1px solid #1f2733;border-radius:14px;color:#e8ecf4;font-family:inherit;font-size:14px;padding:11px 38px 11px 14px;outline:none;-webkit-appearance:none}
+.sic{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none}
 .sinput:focus{border-color:#2a5285}
 .sinput::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
-.sic{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none}
 .resline{font-size:11px;color:#6f7789;margin:0 2px 8px}
+.q[data-qi]{cursor:pointer}
+.ovl{display:none}
+.ovl.show{display:block}
+.scrim{position:fixed;inset:0;background:rgba(4,6,10,.58);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#131822;border-top:1px solid #1f2733;border-radius:20px 20px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(0,0,0,.55);max-width:560px;margin:0 auto;z-index:41}
+.grab{width:38px;height:4px;border-radius:99px;background:#2a3341;margin:2px auto 12px}
+.stitle{font-size:16px;font-weight:800;color:#fff;margin:0 0 2px}
+.sbody{font-size:14px;color:#e8ecf4;background:#0f141d;border:1px solid #1f2733;border-radius:12px;padding:10px 12px;margin:10px 0 6px;line-height:1.6;overflow-wrap:anywhere}
+.smeta{font-size:11px;color:#8b93a7;margin-bottom:14px}
+.who{color:#fff;font-weight:700}
+.del{width:100%;background:#2a1a1d;border:1px solid #4a2730;color:#ffb4b4;font-family:inherit;font-size:15px;font-weight:700;padding:13px;border-radius:14px;cursor:pointer}
+.del[disabled]{opacity:.6}
+.cancel{width:100%;background:none;border:0;color:#8b93a7;font-family:inherit;font-size:14px;font-weight:600;padding:12px 0 2px;cursor:pointer}
+.note{font-size:10.5px;color:#5c6478;text-align:center;margin-top:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#1f2733;border:1px solid #2a3341;color:#e8ecf4;font-size:12.5px;padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:50;max-width:88%;text-align:center}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="app"><div class="empty">بتحميل…</div></div>
+<div class="ovl" id="ovl"><div class="scrim" id="scrim"></div><div class="sheet" id="shbox"></div></div>
+<div class="toast" id="toast"></div>
 <script>
 (function () {
-  var EXEC = 'https://script.google.com/macros/s/AKfycbwfv7BQ8gQKXBuTVRagDE2bv0_Ps5JSWJhCJuYZEZs4K8iv6XG3VeIJMYcvXpbY16h2/exec';
+  var EXEC = 'https://script.google.com/macros/s/AKfycbxX6G6BU-G7_6DfVVQZwlustp5FEH2dJj_hSYFiu-O4VEZ5r_ySxGZiCjtnr33xWwNW/exec';
   var LS = 'sbadmin_key';
   var AV = ['#8fd0ff', '#9ee6a8', '#f7c9a4', '#c9b8ff', '#ffc2d1', '#a6e3dc'];
   var app = document.getElementById('app');
@@ -79,6 +97,8 @@ body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",sy
   var ERR = '';
   var BUSY = false;
   var Q = '';
+  var PEND = null;
+  var SUP = false;
 
   try {
     var qk = new URLSearchParams(location.search).get('k');
@@ -108,16 +128,26 @@ body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",sy
     return 'شوف الـ ' + ar(rest) + ' الباقيين';
   }
 
+  var toastT = 0;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show';
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.className = 'toast'; }, 2200);
+  }
+
   function render() {
-    if (!KEY) { app.innerHTML = keyBox(); bind(); return; }
+    if (!KEY) { app.innerHTML = keyBox(); bindTop(); return; }
     if (ERR && !DATA) {
       app.innerHTML = '<div class="err">مش عارف أجيب البيانات دلوقتي. اتأكد من النت وجرب تاني.<br>' + esc(ERR) +
         '<br><br><a href="#" id="retry">جرّب تاني</a> · <a href="#" id="chg">تغيير المفتاح</a></div>';
-      bind(); return;
+      bindTop(); return;
     }
     if (!DATA) { app.innerHTML = '<div class="empty">بتحميل…</div>'; return; }
     app.innerHTML = page(DATA);
-    bind();
+    bindTop();
     renderList();
   }
 
@@ -138,11 +168,11 @@ body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",sy
       '<div class="stat"><div class="lbl">أسئلة</div><div class="num">' + ar(t.questions) + '</div></div>' +
       '<div class="stat"><div class="lbl">صور</div><div class="num">' + ar(t.images) + '</div></div>' +
       '</div>';
-    h += '<div class="sbox"><svg class="sic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f7789" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.7-3.7"></path></svg>' +
-      '<input id="q" class="sinput" type="search" placeholder="دوّر في الأسئلة أو الأسماء" autocomplete="off" value="' + esc(Q) + '"></div>';
-    h += '<div class="h2row"><h2>الناس</h2><div class="hint">اضغط على أي حد تشوف باقي أسئلته</div></div>';
+    h += '<div class="sbox"><svg class="sic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f7789" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.7-3.7"></path></svg><input id="q" class="sinput" type="search" placeholder="دوّر في الأسئلة أو الأسماء" autocomplete="off" value="' + esc(Q) + '"></div>';
+    h += '<div class="h2row"><h2>الناس</h2><div class="hint">اضغط مطولاً تمسح</div></div>';
     h += '<div id="list"></div>';
-    h += '<div class="foot">آخر تحديث ' + esc(d.updated || '') + ' · بيتم عرض آخر ' + ar((d.caps && d.caps.recent) || 100) + ' سؤال' +
+    h += '<div class="foot">اضغط مطولاً على أي سؤال تمسحه، أو على اسم أي حد تمسح كل أسئلته.' +
+      '<br>آخر تحديث ' + esc(d.updated || '') + ' · بيتم عرض آخر ' + ar((d.caps && d.caps.recent) || 100) + ' سؤال' +
       '<br><a href="#" id="refresh">تحديث</a> · <a href="#" id="chg">تغيير المفتاح</a></div>';
     return h;
   }
@@ -170,7 +200,7 @@ body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",sy
       var rest = open ? 0 : Math.max(0, hits.length - 3);
       var lastTxt = p.last + (p.lastDay ? ' · ' + p.lastDay : '');
       h += '<div class="pcard' + (open ? ' open' : '') + '">' +
-        '<div class="phead">' +
+        '<div class="phead" data-pi="' + i + '">' +
         '<div class="av" style="background:' + AV[i % AV.length] + '">' + esc(name.charAt(0)) + '</div>' +
         '<div class="pmeta"><div class="pname">' + esc(name) + '</div><div class="plast">آخر سؤال ' + esc(lastTxt) + '</div></div>' +
         '<div class="pill">' + cnt(p.count) + '</div>' +
@@ -180,7 +210,7 @@ body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",sy
         var j2 = vis[k];
         var it = all[j2];
         var meta = it.t + (it.d ? ' · ' + it.d : '') + (it.s ? ' · ' + it.s : '');
-        h += '<div class="q' + (!open && j2 >= 3 ? ' extra' : '') + '">' +
+        h += '<div class="q' + (!open && j2 >= 3 ? ' extra' : '') + '" data-pi="' + i + '" data-qi="' + j2 + '" data-r="' + (it.r || '') + '">' +
           '<div class="qm"><span>' + esc(meta) + '</span>' + (it.img ? '<span class="imgpill">صورة</span>' : '') + '</div>' +
           '<div class="qt">' + esc(it.q) + '</div>' +
           (it.img && it.l ? '<a class="plink" href="' + esc(it.l) + '" target="_blank" rel="noopener">افتح الصورة</a>' : '') +
@@ -195,7 +225,7 @@ body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",sy
     bindList();
   }
 
-  function bind() {
+  function bindTop() {
     var ks = document.getElementById('ks');
     if (ks) {
       ks.onclick = function () {
@@ -225,7 +255,17 @@ body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",sy
     if (!list) return;
     var heads = list.querySelectorAll('.phead');
     for (var i = 0; i < heads.length; i++) {
-      heads[i].onclick = function () { toggle(this.parentNode); };
+      (function (hd) {
+        hd.onclick = function () { if (SUP) { SUP = false; return; } toggle(hd.parentNode); };
+        lp(hd, function () { openPerson(hd); });
+      })(heads[i]);
+    }
+    var rows = list.querySelectorAll('.q[data-qi]');
+    for (var r = 0; r < rows.length; r++) {
+      (function (el) {
+        el.onclick = function () { if (SUP) { SUP = false; return; } };
+        lp(el, function () { openQuestion(el); });
+      })(rows[r]);
     }
     var mores = list.querySelectorAll('.more');
     for (var m = 0; m < mores.length; m++) {
@@ -233,11 +273,95 @@ body{padding:14px 12px 26px;max-width:560px;margin:0 auto;font-family:"Cairo",sy
     }
   }
 
+  function lp(el, fn) {
+    var timer = null, sx = 0, sy = 0;
+    function clear() { if (timer) { clearTimeout(timer); timer = null; } }
+    el.addEventListener('pointerdown', function (e) {
+      sx = e.clientX || 0; sy = e.clientY || 0;
+      clear();
+      timer = setTimeout(function () {
+        timer = null; SUP = true; fn();
+        setTimeout(function () { SUP = false; }, 900);
+      }, 520);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (Math.abs((e.clientX || 0) - sx) > 12 || Math.abs((e.clientY || 0) - sy) > 12) clear();
+    });
+    el.addEventListener('pointerup', clear);
+    el.addEventListener('pointercancel', clear);
+    el.addEventListener('pointerleave', clear);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
   function toggle(card) {
     var open = card.className.indexOf('open') < 0;
     card.className = open ? 'pcard open' : 'pcard';
     var b = card.querySelector('.more');
     if (b) b.textContent = open ? 'اقفل' : b.getAttribute('data-t');
+  }
+
+  function openSheet(html) {
+    var ovl = document.getElementById('ovl');
+    document.getElementById('shbox').innerHTML = html;
+    ovl.className = 'ovl show';
+    document.getElementById('scrim').onclick = closeSheet;
+    var c = document.getElementById('shcancel');
+    if (c) c.onclick = closeSheet;
+    var g = document.getElementById('shgo');
+    if (g) g.onclick = doDelete;
+  }
+  function closeSheet() {
+    document.getElementById('ovl').className = 'ovl';
+    document.getElementById('shbox').innerHTML = '';
+    PEND = null;
+  }
+
+  function openQuestion(el) {
+    var pi = Number(el.getAttribute('data-pi'));
+    var qi = Number(el.getAttribute('data-qi'));
+    var p = (DATA && DATA.people || [])[pi];
+    var it = p && (p.qs || [])[qi];
+    if (!it) return;
+    if (!it.r) { toast('لازم تحدّث كود السكربت الأول عشان المسح يشتغل'); return; }
+    PEND = { kind: 'q', r: it.r };
+    var meta = it.t + (it.d ? ' · ' + it.d : '') + (it.s ? ' · ' + it.s : '');
+    openSheet('<div class="grab"></div><div class="stitle">امسح السؤال؟</div>' +
+      '<div class="sbody">' + esc(it.q) + '</div>' +
+      '<div class="smeta">' + esc(meta) + ' · ' + esc(p.name) + '</div>' +
+      '<button class="del" id="shgo">امسح السؤال</button>' +
+      '<button class="cancel" id="shcancel">إلغاء</button>' +
+      '<div class="note">هيتشال من الشيت ومش هيرجع تاني.</div>');
+  }
+
+  function openPerson(el) {
+    var pi = Number(el.getAttribute('data-pi'));
+    var p = (DATA && DATA.people || [])[pi];
+    if (!p) return;
+    PEND = { kind: 'p', name: p.name };
+    openSheet('<div class="grab"></div><div class="stitle">امسح أسئلة ' + esc(p.name) + '؟</div>' +
+      '<div class="sbody">كل الأسئلة بتاعة <span class="who">' + esc(p.name) + '</span> — ' + cnt(p.count) + '.</div>' +
+      '<div class="smeta">هيتشالوا كلهم من الشيت مرة واحدة.</div>' +
+      '<button class="del" id="shgo">امسح الكل</button>' +
+      '<button class="cancel" id="shcancel">إلغاء</button>' +
+      '<div class="note">مش هيرجعوا تاني.</div>');
+  }
+
+  function doDelete() {
+    if (!PEND) return;
+    var job = PEND;
+    var g = document.getElementById('shgo');
+    if (g) { g.disabled = true; g.textContent = 'بيمسح…'; }
+    var qs = job.kind === 'q' ? ('row=' + encodeURIComponent(job.r)) : ('name=' + encodeURIComponent(job.name));
+    fetch(EXEC + '?k=' + encodeURIComponent(KEY) + '&f=del&' + qs + '&t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.ok !== true || typeof d.deleted !== 'number') { closeSheet(); toast('مش عارف يمسح دلوقتي. جرّب تحدّث الصفحة وجرّب تاني.'); return; }
+        closeSheet();
+        if (d.deleted === 0) { toast('ملقاش الصف ده. عملت تحديث للصفحة، جرّب تاني.'); load(); return; }
+        toast(job.kind === 'q' ? 'اتمسح' : 'اتمسحوا');
+        load();
+      })
+      .catch(function () { closeSheet(); toast('مش عارف يوصل للسكربت. اتأكد من النت وجرّب تاني.'); });
   }
 
   function load() {
